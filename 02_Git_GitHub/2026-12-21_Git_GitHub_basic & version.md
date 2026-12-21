@@ -131,6 +131,47 @@ git push -u origin main
 - `git push origin main`: GitHub에 올라간다.
 - ⚠️ **커밋하지 않고, 푸시하지 않으면 GitHub에는 절대 올라가지 않으니** 유의한다!
 
+**[git push -u origin main과 git push origin main의 차이]**
+
+- **올리는 내용은 똑같다.** 둘 다 내 main을 GitHub(origin)의 main으로 보낸다.
+- 차이는 `-u`가 **"이 짝(내 main ↔ GitHub의 main)을 기억해 둬"라는 설정을 한 번 더 해 준다**는 것뿐이다.
+
+| 명령 | 올리는 것 | 짝 기억 | 다음에 git push만 쳐도 되나? |
+|---|---|---|---|
+| `git push -u origin main` | 내 main → GitHub main | 기억함 | 된다 |
+| `git push origin main` | 내 main → GitHub main | 기억 안 함 | 안 된다 (매번 origin main까지 써야 함) |
+
+- `-u`를 한 번 해 두면 다음부터 짧게 쓸 수 있다.
+
+```bash
+git push    # = git push origin main
+git pull    # = git pull origin main
+```
+
+- `-u` 없이 올린 뒤 `git push`만 치면 "어디로 보낼지 모르겠다"는 오류(`has no upstream branch`)가 난다.
+- `-u`는 **처음 한 번만** 붙이면 된다. 짝은 계속 기억되므로 그다음부터는 `git push`만 써도 되고, `git push origin main`처럼 다 써도 똑같이 동작한다.
+
+**[짝 기억과 origin은 저장소(프로젝트 폴더)마다 따로다]**
+
+- 짝 정보는 **각 폴더의 .git 안에 저장**된다. 그래서 git-practice에서 `-u`를 했다고 다른 폴더까지 기억되지는 않는다. ("폴더마다 main은 따로다"와 같은 원리)
+- 저장소를 어떻게 만들었는지에 따라 다르다.
+
+| 저장소 | git push -u origin main 필요? |
+|---|---|
+| `git init`으로 새로 만든 폴더 (예: git-practice) | **필요하다.** 그 폴더에서 첫 push 때 한 번 |
+| `git clone`으로 받아온 폴더 (예: 포트폴리오) | **필요 없다.** clone할 때 origin 등록과 짝 기억이 자동으로 되어 있다 |
+
+- `git init`으로 시작한 새 프로젝트마다 거치는 순서:
+
+```
+git init                        ← 폴더마다 한 번
+git remote add origin 주소       ← 폴더마다 한 번
+git push -u origin main         ← 폴더마다 첫 push 때 한 번
+git push                        ← 그다음부터는 계속 이것만
+```
+
+- `origin`이라는 이름도 폴더마다 따로다. 똑같이 origin이라고 불러도 git-practice의 origin과 포트폴리오의 origin은 **서로 다른 GitHub 주소**를 가리킨다.
+
 ## 10. 작업 순서 정리
 
 ```
@@ -268,3 +309,111 @@ A - B ────┤
 4. git push                  → GitHub에 올리기
    git pull                  → GitHub의 새 내용 받아오기
 ```
+
+### [GitHub 연결하고 처음 올리기: 안내 명령어 세 줄]
+
+- git-practice 폴더를 GitHub 저장소와 연결하고 **처음으로 올리는 작업**이다. GitHub에서 빈 저장소를 만들면 화면에 안내해 주는 명령 세 줄이다.
+- `git init`으로 시작한 폴더는 아직 GitHub와 아무 연결이 없다. 그래서 이 세 줄로 연결해 준다.
+  - `git clone`으로 받아온 포트폴리오 폴더는 처음부터 연결되어 있어서 이 과정이 필요 없었다.
+
+```bash
+git remote add origin https://github.com/redcup753-commits/git-practice.git
+git branch -M main
+git push -u origin main
+```
+
+**[첫 번째 줄] git remote add origin 주소 — GitHub 주소 등록(연결)하기**
+
+- "내 폴더와 GitHub 저장소를 연결해 줘"라는 명령이다. 정확히는 **이 주소에 origin이라는 별명을 붙여 등록**하는 것이다.
+
+| 부분 | 뜻 |
+|---|---|
+| `remote` | 원격 저장소 (인터넷에 있는 GitHub 저장소) |
+| `add` | 추가 |
+| `origin` | 그 주소에 붙이는 별명 (관례적으로 쓰는 이름) |
+| 맨 뒤 주소 | 연결할 GitHub 저장소 주소 |
+
+- 긴 주소를 매번 입력하기 힘드니까 **origin이라는 짧은 별명으로 저장**해 두는 것이다. 그래서 이후에는 `git push origin main`처럼 별명만 쓰면 된다.
+- 비유: 휴대폰 연락처에 긴 전화번호를 "엄마"로 저장해 두는 것과 같다.
+- ⚠️ 이 명령어는 **주소를 등록만 한다. 실행해도 아무것도 올라가지 않는다.** 실제로 보내는 것은 세 번째 줄의 push다.
+- 등록은 **저장소(폴더)마다 따로** 한다.
+
+**[두 번째 줄] git branch -M main — 브랜치 이름을 main으로 맞추기**
+
+- "지금 브랜치 이름을 main으로 바꿔 줘"라는 명령이다. (`-M` = 이름 바꾸기, 강제)
+- 혹시 공책(브랜치) 이름이 master로 만들어진 사람도 있으니, GitHub가 안전하게 한 번 더 넣어 주는 명령이다.
+- 나는 이미 `init.defaultBranch main` 설정 덕분에 main이었으므로 **실제로는 바뀐 게 없다.** 해도 문제없고, 안 해도 됐던 명령이다.
+
+**[세 번째 줄] git push -u origin main — 첫 업로드 + 짝 기억하기**
+
+- "내 main 공책을 GitHub(origin)의 main으로 올려 줘"라는 명령이다.
+
+| 부분 | 뜻 |
+|---|---|
+| `push` | 올리기 |
+| `origin` | **어디로** 보낼지 = 받는 곳 (첫 번째 줄에서 만든 별명, GitHub 저장소) |
+| `main` | **무엇을** 보낼지 = 올릴 브랜치 (내 main 공책) |
+| `-u` | "앞으로 이 짝을 기억해 줘"라는 옵션 |
+
+- ⚠️ 헷갈렸던 부분: **origin을 푸시하는 게 아니라, 내 main을 origin으로 푸시하는 것**이다.
+- 택배로 비유해서 읽으면 쉽다.
+
+```
+git push      origin       main
+택배 보내기   받는 주소    보낼 물건
+```
+
+  - push → "main 공책을 origin(GitHub) 주소로 보내 줘"
+  - pull도 같은 방식으로 읽는다. `git pull origin main` → "origin(GitHub)에 있는 main 공책 내용을 받아와 줘"
+- **-u가 중요한 이유**: 처음에 한 번 `-u`를 붙여 두면 Git이 "내 main ↔ GitHub의 main"을 짝으로 기억한다. 그래서 다음부터는 짧게 쓸 수 있다.
+
+```bash
+git push    # = git push origin main
+git pull    # = git pull origin main
+```
+
+**정리**
+
+| 명령 | 의미 | 몇 번? |
+|---|---|---|
+| `git remote add origin 주소` | 폴더와 GitHub 연결 (별명: origin) | 처음 한 번 |
+| `git branch -M main` | 브랜치 이름을 main으로 맞추기 | 처음 한 번 (이번엔 이미 main이었음) |
+| `git push -u origin main` | 첫 업로드 + 짝 기억하기 | 처음 한 번 |
+| `git push` | 이후 업로드 | 작업할 때마다 |
+
+- 연결 확인 명령: `git remote -v` → 등록한 주소가 보이면 연결된 것이다.
+- 지금 git-practice 폴더는 origin → github.com/redcup753-commits/git-practice.git으로 잘 연결되어 있는 것을 확인했다.
+
+**origin 말고 다른 이름을 붙여도 될까?**
+
+- **된다.** origin은 규칙이 아니라 모두가 쓰는 **관례적인 이름**일 뿐이다.
+
+```bash
+git remote add github https://github.com/redcup753-commits/git-practice.git
+git push github main
+```
+
+- 이렇게 다른 이름(예: github)을 붙였다면, push·pull할 때도 origin 자리에 **그 이름을 똑같이** 써야 한다.
+- 그래도 **origin을 쓰는 것이 좋다.**
+  - 수업 자료, 검색 결과, 다른 사람의 코드가 모두 origin을 기준으로 쓰여 있어서, 이름이 다르면 따라 하다가 헷갈린다.
+  - `git clone`으로 받은 저장소는 자동으로 origin이라는 이름이 붙는다.
+- 다른 이름을 쓰는 경우는 보통 **원격 저장소가 두 개 이상일 때**다. (예: 남의 저장소를 복사해 와서 내 것은 `origin`, 원래 주인 것은 `upstream`으로 구분)
+- 이름 바꾸기: `git remote rename 옛이름 새이름`
+
+### [git init은 언제 하고, git clone으로 가져온 폴더는 왜 안 해도 될까?]
+
+- 폴더에서 `git init`을 한 번 실행하면, **그 순간부터 Git이 이 폴더를 지켜보기 시작한다.**
+- `git init`은 새 폴더마다가 아니라 **새 프로젝트를 시작할 때마다** 한다. Git으로 기록하고 싶은 프로젝트 폴더에서 딱 한 번만 하면 된다.
+  - 이미 `git init`한 폴더 안에 하위 폴더를 만들 때는 다시 하지 않는다. 바깥 폴더의 `.git`이 하위 폴더까지 함께 지켜보기 때문이다.
+  - sesac 같은 상위 폴더에서도 하지 않는다.
+- `git clone`으로 가져온 폴더는 **git init이 필요 없다.** clone하면 `.git`까지 통째로 따라오고 origin 연결도 이미 되어 있어서, init도 remote add도 하지 않는다.
+
+**clone과 pull은 다른 명령어다**
+
+| 명령 | 언제 | 하는 일 |
+|---|---|---|
+| `git clone 주소` | 내 컴퓨터에 그 저장소가 **아직 없을 때** (처음 한 번) | GitHub 저장소를 폴더째 통째로 복사해 옴 |
+| `git pull` | 이미 연결된 저장소가 **내 컴퓨터에 있을 때** (필요할 때마다) | GitHub에 새로 생긴 내용만 받아와서 합침 |
+
+- 비유: clone은 공책을 처음 통째로 복사해 오는 것이고, pull은 이미 가진 공책에 새로 쓰인 페이지만 받아오는 것이다.
+- 그래서 "pull해서 clone으로 가져왔다"가 아니라 "**clone으로 가져왔다**"가 맞다.
